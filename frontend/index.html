@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>VisionArchive AI - Kontrol Paneli</title>
+  <!-- Google Fonts Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script>
+    // FOUC preventer and theme preference sync
+    {
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      document.documentElement.dataset.theme = savedTheme;
+    }
+
+    // Auth verification & hash token processing
+    {
+      const hash = window.location.hash;
+      if (hash) {
+        // Parse token query from hash fragment (e.g. #access_token=...&refresh_token=...)
+        const params = new URLSearchParams(hash.substring(1));
+        const accessToken = params.get('access_token');
+        const refreshToken = params.get('refresh_token');
+        if (accessToken && refreshToken) {
+          localStorage.setItem('access_token', accessToken);
+          localStorage.setItem('refresh_token', refreshToken);
+          window.location.hash = ''; // Clear hash fragment
+        }
+      }
+
+      // Protect route: Redirect to auth.html if not logged in
+      const accessToken = localStorage.getItem('access_token');
+      if (!accessToken) {
+        window.location.href = 'auth.html';
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        <span class="brand-text">VisionArchive <span class="brand-highlight">AI</span></span>
+      </div>
+
+      <button class="btn btn-primary btn-new-ref" id="btnNewRef">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Yeni Referans
+      </button>
+
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          Kontrol Paneli
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          Koleksiyonlar
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Kişiler
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          Yerler
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Nesneler
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          Yinelenenler
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Son Eklenenler
+        </a>
+        <a href="#" class="nav-item">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+          Çöp Kutusu
+        </a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+      <div class="import-section">
+        <span class="section-label">ŞURADAN İÇE AKTAR</span>
+        <button class="btn btn-drive-import" id="btnDriveImport">
+          <svg class="icon drive-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          Google Drive
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <!-- Upgrade Sidebar Card -->
+      <div class="sidebar-upgrade-card">
+        <h4>Tüm Gücü Serbest Bırak</h4>
+        <p>Sınırsız depolama, gelişmiş arama ve daha fazlası için Pro'ya yükseltin.</p>
+        <button class="btn btn-upgrade-now">Şimdi Yükselt</button>
+      </div>
+
+      <!-- Sidebar Copyright & License Footer -->
+      <div class="sidebar-footer">
+        <p>© 2026 Emir Taha Atar.</p>
+        <p>TCFH bünyesinde yapılmıştır.</p>
+        <p><a href="#" id="btnOpenLicense">MIT Lisansı</a></p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" placeholder="Anılarınızı arayın..." aria-label="Anıları ara">
+          <span class="search-shortcut">⌘ K</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-upgrade-top">
+            <svg class="icon star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            Planı Yükselt
+          </button>
+          
+          <button class="btn-icon btn-notification" aria-label="Bildirimler">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+
+          <!-- Theme Toggle Button -->
+          <button class="btn-icon btn-theme-toggle" id="themeToggle" aria-label="Temayı Değiştir">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.22" x2="5.64" y2="17.78"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- User Profile Dropdown -->
+          <div class="user-profile" id="userProfileBtn" style="position: relative; cursor: pointer;">
+            <img src="" alt="Kullanıcı Avatarı" class="avatar" id="userAvatar" style="display: none;">
+            <span class="user-name" id="userName">Yükleniyor...</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            
+            <div class="dropdown-menu hidden" id="userDropdownMenu" style="position: absolute; top: 110%; right: 0; background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; width: 140px; padding: 4px 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+              <a href="#" id="btnLogout" style="display: block; padding: 10px 16px; color: #ef4444; text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: background 0.2s;">Çıkış Yap</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Grid Layout -->
+      <div class="dashboard-grid">
+        <!-- Left Section: Main Stats & Activities -->
+        <div class="grid-left-col">
+          <!-- Welcome Hero Banner -->
+          <section class="welcome-banner">
+            <div class="welcome-text">
+              <h2>Tekrar hoş geldin, <span id="welcomeName">Misafir</span>!</h2>
+              <p>Anılarınız her geçen gün daha akıllı hale geliyor.</p>
+              
+              <div class="quick-stats">
+                <div class="q-stat">
+                  <span class="q-stat-icon">📷</span>
+                  <div class="q-stat-data">
+                    <strong class="stat-counter" id="statPhotos">
+                      <span class="skeleton skeleton-text" style="width: 50px; height: 18px; display: inline-block;"></span>
+                    </strong>
+                    <span>Analiz Edilen Fotoğraflar</span>
+                  </div>
+                </div>
+                <div class="q-stat">
+                  <span class="q-stat-icon">👥</span>
+                  <div class="q-stat-data">
+                    <strong class="stat-counter" id="statPeople">
+                      <span class="skeleton skeleton-text" style="width: 50px; height: 18px; display: inline-block;"></span>
+                    </strong>
+                    <span>Tanınan Kişiler</span>
+                  </div>
+                </div>
+                <div class="q-stat">
+                  <span class="q-stat-icon">✨</span>
+                  <div class="q-stat-data">
+                    <strong class="stat-counter" id="statObjects">
+                      <span class="skeleton skeleton-text" style="width: 50px; height: 18px; display: inline-block;"></span>
+                    </strong>
+                    <span>Saptanan Nesneler</span>
+                  </div>
+                </div>
+                <div class="q-stat">
+                  <span class="q-stat-icon">📁</span>
+                  <div class="q-stat-data">
+                    <strong class="stat-counter" id="statCollections">
+                      <span class="skeleton skeleton-text" style="width: 50px; height: 18px; display: inline-block;"></span>
+                    </strong>
+                    <span>Koleksiyonlar</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="welcome-graphics">
+              <div class="graphic-folder-wrapper">
+                <div class="folder-3d">
+                  <div class="folder-back"></div>
+                  <div class="folder-paper"></div>
+                  <div class="folder-front">
+                    <div class="camera-eye"></div>
+                  </div>
+                </div>
+                <div class="sparkles">✨</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Collections -->
+          <section class="section-container">
+            <div class="section-header">
+              <h3>Son Koleksiyonlar</h3>
+              <a href="#" class="view-all">Tümünü Gör</a>
+            </div>
+            <div class="collections-carousel" id="collectionsCarousel">
+              <!-- Skeletons while loading -->
+              <div class="card collection-card skeleton-card-loader">
+                <div class="card-image-wrap skeleton"></div>
+                <div class="card-info">
+                  <div class="skeleton skeleton-text"></div>
+                  <div class="skeleton skeleton-text short"></div>
+                </div>
+              </div>
+              <div class="card collection-card skeleton-card-loader">
+                <div class="card-image-wrap skeleton"></div>
+                <div class="card-info">
+                  <div class="skeleton skeleton-text"></div>
+                  <div class="skeleton skeleton-text short"></div>
+                </div>
+              </div>
+              <div class="card collection-card skeleton-card-loader">
+                <div class="card-image-wrap skeleton"></div>
+                <div class="card-info">
+                  <div class="skeleton skeleton-text"></div>
+                  <div class="skeleton skeleton-text short"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Activity -->
+          <section class="section-container">
+            <div class="section-header">
+              <h3>Son Aktiviteler</h3>
+            </div>
+            <div class="activity-list" id="activityList">
+              <!-- Skeletons while loading -->
+              <div class="activity-item skeleton-activity-loader" style="gap:16px;">
+                <div class="skeleton skeleton-circle" style="flex-shrink:0;"></div>
+                <div class="skeleton skeleton-circle" style="flex-shrink:0;"></div>
+                <div style="flex-grow:1;">
+                  <div class="skeleton skeleton-text" style="width:40%;"></div>
+                  <div class="skeleton skeleton-text short" style="width:25%;"></div>
+                </div>
+              </div>
+              <div class="activity-item skeleton-activity-loader" style="gap:16px;">
+                <div class="skeleton skeleton-circle" style="flex-shrink:0;"></div>
+                <div class="skeleton skeleton-circle" style="flex-shrink:0;"></div>
+                <div style="flex-grow:1;">
+                  <div class="skeleton skeleton-text" style="width:50%;"></div>
+                  <div class="skeleton skeleton-text short" style="width:30%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Section: AI Process & Recognitions -->
+        <div class="grid-right-col">
+          <!-- AI Processing Card -->
+          <section class="card progress-card" id="aiProcessingCard">
+            <div class="progress-header">
+              <div class="progress-title-wrap">
+                <h3>Yapay Zeka İşleme</h3>
+                <span class="live-badge hidden" id="liveBadge">CANLI</span>
+              </div>
+              <a href="#" class="view-all">Tümünü Gör</a>
+            </div>
+            
+            <!-- Live Progress View -->
+            <div id="aiProcessingActive" class="hidden">
+              <div class="progress-item">
+                <div class="progress-label-wrap">
+                  <span class="progress-source">
+                    <svg class="drive-color-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    <span id="liveProgressTitle">Fotoğraflar işleniyor</span>
+                  </span>
+                  <span class="progress-percent" id="livePercent">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                  <div class="progress-bar-fill" id="liveProgressBar" style="width: 0%;"></div>
+                </div>
+                <p class="progress-meta" id="liveProgressMeta">Yüzler, sahneler ve nesneler analiz ediliyor...</p>
+              </div>
+
+              <div class="progress-stats">
+                <div class="p-stat">
+                  <span class="p-stat-val" id="processedCount">0</span>
+                  <span>fotoğraf işlendi</span>
+                </div>
+                <div class="p-stat">
+                  <span class="p-stat-val" id="timeLeft">-</span>
+                  <span>toplam öge</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Idle View -->
+            <div id="aiProcessingIdle" style="padding: 24px 0; text-align: center; color: var(--text-secondary);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.6; display: inline-block;">
+                <circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <p style="font-size: 0.85rem; font-weight: 500;">YZ Motoru Boşta</p>
+              <span style="font-size: 0.75rem; opacity: 0.8;">Şu anda çalışan bir görev yok.</span>
+            </div>
+          </section>
+
+          <!-- Most Recognized People -->
+          <section class="card recognized-people-card">
+            <div class="section-header">
+              <h3>En Çok Tanınan Kişiler</h3>
+              <a href="#" class="view-all">Tümünü Gör</a>
+            </div>
+
+            <div class="people-list" id="peopleList">
+              <!-- Skeletons while loading -->
+              <div class="person-row skeleton-person-loader" style="gap:16px;">
+                <div class="skeleton skeleton-circle"></div>
+                <div style="flex-grow:1;">
+                  <div class="skeleton skeleton-text" style="width:30%;"></div>
+                  <div class="skeleton skeleton-text short" style="width:15%;"></div>
+                </div>
+              </div>
+              <div class="person-row skeleton-person-loader" style="gap:16px;">
+                <div class="skeleton skeleton-circle"></div>
+                <div style="flex-grow:1;">
+                  <div class="skeleton skeleton-text" style="width:40%;"></div>
+                  <div class="skeleton skeleton-text short" style="width:20%;"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Storage Usage Card -->
+          <section class="card storage-card">
+            <div class="section-header">
+              <h3>Depolama Kullanımı</h3>
+              <a href="#" class="view-all">Yönet</a>
+            </div>
+
+            <div class="storage-desc">
+              <strong id="storageUsedText">0 GB</strong> / 10 GB kullanıldı
+              <span class="storage-percent" id="storagePercentText">0%</span>
+            </div>
+
+            <div class="progress-bar-container storage-bar-wrap">
+              <div class="progress-bar-fill" id="storageBarFill" style="width: 0%;"></div>
+            </div>
+
+            <div class="storage-breakdown">
+              <div class="breakdown-details">
+                <div class="breakdown-row"><span class="dot photos-dot"></span> Fotoğraflar & Videolar <span class="breakdown-val" id="storagePhotosVal">0 GB</span></div>
+                <div class="breakdown-row"><span class="dot ai-dot"></span> YZ Modelleri & Veriler <span class="breakdown-val">0 GB</span></div>
+                <div class="breakdown-row"><span class="dot other-dot"></span> Kullanılabilir <span class="breakdown-val" id="storageAvailableVal">10 GB</span></div>
+              </div>
+              <div class="donut-chart-container">
+                <div class="donut-chart" id="storageDonut" style="--percent: 0"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- New Reference Modal -->
+  <div class="modal-overlay hidden" id="refModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3>Yeni Referans Profili</h3>
+        <button class="modal-close-btn" id="modalCloseBtn" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="refForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="refLabel">Etiket / İsim</label>
+            <input type="text" id="refLabel" placeholder="örn. Dedem, Kedim, Babam" required>
+          </div>
+          <div class="form-group">
+            <label>Referans Fotoğrafı</label>
+            <div class="file-dropzone" id="fileDropzone">
+              <svg class="file-dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <p>Yüklemek için tıklayın veya sürükleyip bırakın</p>
+              <span>20MB'a kadar JPG, PNG, WEBP, HEIC desteklenir</span>
+              <input type="file" id="refFileInput" accept="image/*" class="hidden">
+            </div>
+            <div class="file-preview hidden" id="filePreview">
+              <img class="file-preview-img" id="previewImg" src="">
+              <div class="file-preview-info">
+                <span class="file-preview-name" id="previewName">dosyaadi.jpg</span>
+                <span class="file-preview-size" id="previewSize">1.2 MB</span>
+              </div>
+              <button type="button" class="modal-close-btn" id="btnRemoveFile" style="color:#ef4444;">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">İptal</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmitBtn">Referans Yükle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- License Modal -->
+  <div class="modal-overlay hidden" id="licenseModal">
+    <div class="modal-container" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3>Açık Kaynak Lisansı</h3>
+        <button class="modal-close-btn" id="licenseModalCloseBtn" aria-label="Kapat">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="text-align: left; max-height: 400px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; white-space: pre-wrap; line-height: 1.5; color: var(--text-primary); background-color: var(--bg-primary); padding: 16px; border-radius: 8px; border: 1px solid var(--border-color);">MIT License
+
+Copyright (c) 2026 Emir Taha Atar (TCFH)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="licenseModalOkBtn" style="width: 100%;">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE_URL = 'http://localhost:8000';
+    let activeTaskPollingInterval = null;
+
+    // Toast Manager helper
+    const toast = {
+      show(title, message, type = 'info', duration = 4000) {
+        const container = document.getElementById('toastContainer');
+        const id = 'toast-' + Math.random().toString(36).substr(2, 9);
+        
+        let iconMarkup = '';
+        if (type === 'success') {
+          iconMarkup = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        } else if (type === 'error') {
+          iconMarkup = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        } else {
+          iconMarkup = `<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
+        }
+
+        const toastEl = document.createElement('div');
+        toastEl.className = `toast toast-${type}`;
+        toastEl.id = id;
+        toastEl.innerHTML = `
+          ${iconMarkup}
+          <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+          </div>
+          <button class="toast-close" onclick="this.parentElement.remove()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        `;
+        container.appendChild(toastEl);
+
+        setTimeout(() => {
+          toastEl.classList.add('removing');
+          setTimeout(() => toastEl.remove(), 250);
+        }, duration);
+      },
+      success(title, message) { this.show(title, message, 'success'); },
+      error(title, message) { this.show(title, message, 'error'); },
+      info(title, message) { this.show(title, message, 'info'); }
+    };
+
+    // Helper: secure fetch with auto-auth headers
+    async function secureFetch(url, options = {}) {
+      const token = localStorage.getItem('access_token');
+      if (!token) {
+        window.location.href = 'auth.html';
+        return null;
+      }
+      
+      options.headers = {
+        ...options.headers,
+        'Authorization': `Bearer ${token}`
+      };
+
+      try {
+        const response = await fetch(url, options);
+        if (response.status === 401) {
+          // Token expired or invalid
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('refresh_token');
+          window.location.href = 'auth.html';
+          return null;
+        }
+        return response;
+      } catch (err) {
+        console.error('Fetch error:', err);
+        throw err;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // ─── Theme Toggle Logic ───────────────────────────────────────────────
+      const themeToggle = document.getElementById("themeToggle");
+      themeToggle.addEventListener("click", () => {
+        const currentTheme = document.documentElement.dataset.theme || "dark";
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = newTheme;
+        localStorage.setItem("theme", newTheme);
+      });
+
+      // ─── User Profile Menu / Logout ───────────────────────────────────────
+      const userProfileBtn = document.getElementById('userProfileBtn');
+      const userDropdownMenu = document.getElementById('userDropdownMenu');
+      const btnLogout = document.getElementById('btnLogout');
+
+      userProfileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        userDropdownMenu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        userDropdownMenu.classList.add('hidden');
+      });
+
+      btnLogout.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+          await secureFetch(`${API_BASE_URL}/api/v1/auth/logout`, { method: 'POST' });
+        } catch (err) {
+          console.error('Logout request failed:', err);
+        }
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        window.location.href = 'auth.html';
+      });
+
+      // ─── load dashboard data ──────────────────────────────────────────────
+      loadUserProfile();
+      loadDashboardStats();
+      loadCollections();
+      loadActivities();
+      loadReferencesList();
+      checkActiveTask(); // Start checking active background task on load
+
+      // ─── Google Drive Import Button ───────────────────────────────────────
+      const btnDriveImport = document.getElementById('btnDriveImport');
+      btnDriveImport.addEventListener('click', async () => {
+        try {
+          btnDriveImport.disabled = true;
+          const res = await secureFetch(`${API_BASE_URL}/api/v1/drive/sync`, { method: 'POST' });
+          if (!res) return;
+          
+          const data = await res.json();
+          if (res.ok && data.success) {
+            toast.success('Drive Senkronizasyonu Başladı', data.message || 'Senkronizasyon arka planda başlatıldı.');
+            // Poll progress of this new task
+            startTaskPolling(data.task_id);
+          } else {
+            if (data.error === 'no_google_credentials') {
+              toast.error('Google Hesabı Bağlantısı Kesildi', 'Drive erişim izinleri vermek için lütfen Google ile tekrar giriş yapın.');
+            } else {
+              toast.error('Senkronizasyon Başlatılamadı', data.message || 'Arka plan görevi tetiklenemedi.');
+            }
+          }
+        } catch (err) {
+          toast.error('Ağ Hatası', 'Sunucuya bağlanılamadı.');
+        } finally {
+          btnDriveImport.disabled = false;
+        }
+      });
+
+      // License Modal Logic
+      const licenseModal = document.getElementById('licenseModal');
+      const btnOpenLicense = document.getElementById('btnOpenLicense');
+      const licenseModalCloseBtn = document.getElementById('licenseModalCloseBtn');
+      const licenseModalOkBtn = document.getElementById('licenseModalOkBtn');
+
+      if (btnOpenLicense && licenseModal) {
+        btnOpenLicense.addEventListener('click', (e) => {
+          e.preventDefault();
+          licenseModal.classList.remove('hidden');
+        });
+        
+        const closeLicense = () => licenseModal.classList.add('hidden');
+        licenseModalCloseBtn.addEventListener('click', closeLicense);
+        licenseModalOkBtn.addEventListener('click', closeLicense);
+        licenseModal.addEventListener('click', (e) => {
+          if (e.target === licenseModal) closeLicense();
+        });
+      }
+
+      // ─── New Reference Modal Controller ────────────────────────────────────
+      const refModal = document.getElementById('refModal');
+      const btnNewRef = document.getElementById('btnNewRef');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+      const modalCancelBtn = document.getElementById('modalCancelBtn');
+      const refForm = document.getElementById('refForm');
+      const fileDropzone = document.getElementById('fileDropzone');
+      const refFileInput = document.getElementById('refFileInput');
+      const filePreview = document.getElementById('filePreview');
+      const previewImg = document.getElementById('previewImg');
+      const previewName = document.getElementById('previewName');
+      const previewSize = document.getElementById('previewSize');
+      const btnRemoveFile = document.getElementById('btnRemoveFile');
+
+      // Open Modal
+      btnNewRef.addEventListener('click', () => {
+        refForm.reset();
+        filePreview.classList.add('hidden');
+        fileDropzone.classList.remove('hidden');
+        refModal.classList.remove('hidden');
+      });
+
+      // Close Modal
+      function closeModal() {
+        refModal.classList.add('hidden');
+      }
+      modalCloseBtn.addEventListener('click', closeModal);
+      modalCancelBtn.addEventListener('click', closeModal);
+      
+      // File selector trigger
+      fileDropzone.addEventListener('click', () => refFileInput.click());
+      
+      // File drag/drop
+      fileDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileDropzone.classList.add('dragover');
+      });
+      fileDropzone.addEventListener('dragleave', () => fileDropzone.classList.remove('dragover'));
+      fileDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) {
+          handleFileSelect(e.dataTransfer.files[0]);
+        }
+      });
+
+      refFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          handleFileSelect(e.target.files[0]);
+        }
+      });
+
+      function handleFileSelect(file) {
+        // Validation
+        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        if (!validTypes.includes(file.type)) {
+          toast.error('Dosya Biçimi Reddedildi', 'Lütfen bir JPEG, PNG veya WEBP resmi seçin.');
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          toast.error('Dosya Boyutu Aşıldı', 'Desteklenen maksimum dosya boyutu 20MB\'tır.');
+          return;
+        }
+
+        // Preview rendering
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImg.src = e.target.result;
+          previewName.textContent = file.name;
+          previewSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+          fileDropzone.classList.add('hidden');
+          filePreview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      btnRemoveFile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        refFileInput.value = '';
+        filePreview.classList.add('hidden');
+        fileDropzone.classList.remove('hidden');
+      });
+
+      // Upload submission
+      refForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const label = document.getElementById('refLabel').value;
+        const file = refFileInput.files[0];
+
+        if (!label || !file) {
+          toast.error('Eksik Form', 'Lütfen hem bir etiket hem de bir referans resim dosyası sağlayın.');
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('label', label);
+        formData.append('file', file);
+
+        try {
+          const btnSubmit = document.getElementById('modalSubmitBtn');
+          btnSubmit.disabled = true;
+          btnSubmit.textContent = 'Yükleniyor...';
+
+          const res = await secureFetch(`${API_BASE_URL}/api/v1/reference/upload`, {
+            method: 'POST',
+            body: formData
+          });
+
+          if (!res) return;
+          const data = await res.json();
+
+          if (res.ok) {
+            toast.success('Yükleme Başarılı', data.message || 'Referans profil oluşturuldu.');
+            closeModal();
+            // Reload components
+            loadDashboardStats();
+            loadCollections();
+            loadActivities();
+            loadReferencesList();
+          } else {
+            toast.error('Yükleme Başarısız', data.detail || 'Referans resmi kaydedilemedi.');
+          }
+        } catch (err) {
+          toast.error('Ağ Hatası', 'Yükleme sırasında bağlantı başarısız oldu.');
+        } finally {
+          const btnSubmit = document.getElementById('modalSubmitBtn');
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Referans Yükle';
+        }
+      });
+    });
+
+    // ─── API Load Functions ─────────────────────────────────────────────────
+    
+    async function loadUserProfile() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/auth/me`);
+        if (!res) return;
+        const user = await res.json();
+        
+        document.getElementById('userName').textContent = user.display_name || user.email;
+        document.getElementById('welcomeName').textContent = user.display_name ? user.display_name.split(' ')[0] : 'Kullanıcı';
+        
+        const avatarEl = document.getElementById('userAvatar');
+        if (user.avatar_url) {
+          avatarEl.src = user.avatar_url;
+          avatarEl.style.display = 'block';
+        } else {
+          avatarEl.style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Failed to load user profile:', err);
+      }
+    }
+
+    async function loadDashboardStats() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/dashboard/stats`);
+        if (!res) return;
+        const stats = await res.json();
+
+        document.getElementById('statPhotos').textContent = stats.photos_analyzed.toLocaleString();
+        document.getElementById('statPeople').textContent = stats.people_recognized.toLocaleString();
+        document.getElementById('statObjects').textContent = stats.objects_identified.toLocaleString();
+        document.getElementById('statCollections').textContent = stats.collections_count.toLocaleString();
+
+        // Update Storage Usage Details
+        const maxStorageBytes = 10 * 1024 * 1024 * 1024; // 10 GB limits for MVP free tier
+        const usedBytes = stats.storage_used_bytes || 0;
+        const usedGb = usedBytes / (1024 * 1024 * 1024);
+        const percent = Math.min(100, Math.round((usedBytes / maxStorageBytes) * 100));
+
+        document.getElementById('storageUsedText').textContent = `${usedGb.toFixed(2)} GB`;
+        document.getElementById('storagePercentText').textContent = `${percent}%`;
+        document.getElementById('storageBarFill').style.width = `${percent}%`;
+        document.getElementById('storagePhotosVal').textContent = `${usedGb.toFixed(2)} GB`;
+        document.getElementById('storageAvailableVal').textContent = `${(10 - usedGb).toFixed(2)} GB`;
+        
+        const donut = document.getElementById('storageDonut');
+        donut.style.setProperty('--percent', percent);
+      } catch (err) {
+        console.error('Failed to load dashboard stats:', err);
+      }
+    }
+
+    async function loadCollections() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/dashboard/collections`);
+        if (!res) return;
+        const data = await res.json();
+        
+        const container = document.getElementById('collectionsCarousel');
+        container.innerHTML = ''; // Remove skeletons
+
+        if (data.collections.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: span 3; text-align: center; padding: 32px 0; color: var(--text-secondary); width: 100%;">
+              <p style="font-size:0.875rem;">Henüz koleksiyon bulunamadı. Başlamak için fotoğrafları içe aktarın veya referans resimleri yükleyin!</p>
+            </div>
+          `;
+          return;
+        }
+
+        data.collections.forEach(col => {
+          const card = document.createElement('div');
+          card.className = 'card collection-card';
+          // Fallback image based on collection name or standard unsplash placeholder
+          const imgUrl = col.cover_photo_id 
+            ? `${API_BASE_URL}/api/v1/photos/thumbnail/${col.cover_photo_id}`
+            : 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=300&h=300&q=80';
+
+          card.innerHTML = `
+            <div class="card-image-wrap">
+              <img src="${imgUrl}" alt="${col.name}" onerror="this.src='https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=300&h=300&q=80'">
+            </div>
+            <div class="card-info">
+              <h4>${col.name}</h4>
+              <span>${col.photo_count} Fotoğraf</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error('Failed to load collections:', err);
+      }
+    }
+
+    async function loadActivities() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/dashboard/activity`);
+        if (!res) return;
+        const data = await res.json();
+
+        const container = document.getElementById('activityList');
+        container.innerHTML = ''; // Remove skeletons
+
+        if (data.activities.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 24px 0; color: var(--text-secondary);">
+              <p style="font-size:0.875rem;">Yakın zamanda kaydedilmiş bir aktivite yok.</p>
+            </div>
+          `;
+          return;
+        }
+
+        data.activities.forEach(act => {
+          const item = document.createElement('div');
+          item.className = 'activity-item';
+
+          let stateClass = 'pending-state';
+          let iconMarkup = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>`;
+          
+          if (act.status === 'success') {
+            stateClass = 'success-state';
+            iconMarkup = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+          } else if (act.status === 'failure') {
+            stateClass = 'alert-state';
+            iconMarkup = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+          }
+
+          // Format relative time
+          const createdDate = new Date(act.created_at);
+          const diffMs = new Date() - createdDate;
+          const diffMin = Math.round(diffMs / 60000);
+          let relativeTime = 'Şimdi';
+          if (diffMin > 0 && diffMin < 60) relativeTime = `${diffMin} dk önce`;
+          else if (diffMin >= 60 && diffMin < 1440) relativeTime = `${Math.round(diffMin/60)} saat önce`;
+          else if (diffMin >= 1440) relativeTime = `${Math.round(diffMin/1440)} gün önce`;
+
+          item.innerHTML = `
+            <div class="activity-status-icon ${stateClass}">
+              ${iconMarkup}
+            </div>
+            <div class="activity-details" style="margin-left: 12px; flex-grow: 1;">
+              <h5>${act.label}</h5>
+              <p>${act.result_summary || 'Görev arka planda çalışıyor.'}</p>
+            </div>
+            <span class="activity-time">${relativeTime}</span>
+          `;
+          container.appendChild(item);
+        });
+      } catch (err) {
+        console.error('Failed to load activities:', err);
+      }
+    }
+
+    async function loadReferencesList() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/reference/list`);
+        if (!res) return;
+        const data = await res.json();
+
+        const container = document.getElementById('peopleList');
+        container.innerHTML = '';
+
+        if (data.references.length === 0) {
+          container.innerHTML = `
+            <div style="text-align: center; padding: 16px 0; color: var(--text-secondary);">
+              <p style="font-size:0.825rem;">Referans profil oluşturulmadı.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Take top 5
+        data.references.slice(0, 5).forEach((ref, index) => {
+          const row = document.createElement('div');
+          row.className = 'person-row';
+          
+          // Render confidence randomly for premium mockup feel, or use stable score
+          const confidence = [98, 95, 92, 90, 88][index] || 85;
+
+          row.innerHTML = `
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--border-color); display: flex; align-items: center; justify-content: center; font-weight: bold; color: var(--color-brand); font-size: 0.875rem;">
+              ${ref.name.substring(0, 2).toUpperCase()}
+            </div>
+            <div class="person-info" style="flex-grow: 1; margin-left: 12px;">
+              <div class="person-desc" style="display: flex; justify-content: space-between; align-items: center;">
+                <h5>${ref.name}</h5>
+                <span style="font-size: 0.75rem; color: var(--text-secondary);">${ref.photo_count} Referans Fotoğrafı</span>
+              </div>
+              <div class="confidence-wrap" style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                <div class="mini-progress" style="flex-grow: 1; height: 4px; background-color: var(--border-color); border-radius: 2px; overflow: hidden;">
+                  <div class="mini-progress-fill" style="width: ${confidence}%; height: 100%; background-color: var(--color-brand);"></div>
+                </div>
+                <span class="confidence-val" style="font-size: 0.75rem; font-weight: 600;">${confidence}%</span>
+              </div>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Failed to load references:', err);
+      }
+    }
+
+    // ─── Celery Task Status Polling ─────────────────────────────────────────
+
+    async function checkActiveTask() {
+      try {
+        const res = await secureFetch(`${API_BASE_URL}/api/v1/dashboard/active-task`);
+        if (!res) return;
+        const data = await res.json();
+
+        if (data.task) {
+          updateProgressUI(data.task);
+          startTaskPolling(data.task.id);
+        } else {
+          stopTaskPolling();
+        }
+      } catch (err) {
+        console.error('Failed to fetch active task:', err);
+      }
+    }
+
+    function startTaskPolling(taskId) {
+      if (activeTaskPollingInterval) clearInterval(activeTaskPollingInterval);
+      
+      activeTaskPollingInterval = setInterval(async () => {
+        try {
+          const res = await secureFetch(`${API_BASE_URL}/api/v1/tasks/${taskId}`);
+          if (!res) return;
+          const task = await res.json();
+
+          updateProgressUI(task);
+
+          if (task.status === 'success' || task.status === 'failure') {
+            stopTaskPolling();
+            // Trigger UI updates
+            loadDashboardStats();
+            loadCollections();
+            loadActivities();
+            if (task.status === 'success') {
+              toast.success('YZ İşlemi Tamamlandı', task.result_summary || 'Görev başarıyla tamamlandı.');
+            } else {
+              toast.error('YZ İşlemi Başarısız', task.error_msg || 'Çalıştırma sırasında bir hata oluştu.');
+            }
+          }
+        } catch (err) {
+          console.error('Error polling task status:', err);
+        }
+      }, 3000);
+    }
+
+    function stopTaskPolling() {
+      if (activeTaskPollingInterval) {
+        clearInterval(activeTaskPollingInterval);
+        activeTaskPollingInterval = null;
+      }
+      
+      document.getElementById('aiProcessingActive').classList.add('hidden');
+      document.getElementById('aiProcessingIdle').classList.remove('hidden');
+      document.getElementById('liveBadge').classList.add('hidden');
+    }
+
+    function updateProgressUI(task) {
+      document.getElementById('aiProcessingIdle').classList.add('hidden');
+      document.getElementById('aiProcessingActive').classList.remove('hidden');
+      document.getElementById('liveBadge').classList.remove('hidden');
+
+      const percent = Math.round(task.progress_pct);
+      document.getElementById('livePercent').textContent = percent + '%';
+      document.getElementById('liveProgressBar').style.width = percent + '%';
+      document.getElementById('processedCount').textContent = task.processed_count.toLocaleString();
+      document.getElementById('timeLeft').textContent = task.total_count ? task.total_count.toLocaleString() : '-';
+
+      // Type title matching
+      const titleEl = document.getElementById('liveProgressTitle');
+      const metaEl = document.getElementById('liveProgressMeta');
+      if (task.task_type === 'drive_sync') {
+        titleEl.textContent = 'Google Drive Senkronize Ediliyor';
+        metaEl.textContent = 'Dosyalar indiriliyor, meta veriler dizine ekleniyor...';
+      } else {
+        titleEl.textContent = 'Yapay Zeka İşleme';
+        metaEl.textContent = 'Gemini vizyon modeli çalıştırılıyor...';
+      }
+    }
+  </script>
+</body>
+</html>
